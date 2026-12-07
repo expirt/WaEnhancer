@@ -5,7 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.content.edit
 import androidx.preference.Preference
+import androidx.preference.PreferenceManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.wmods.wppenhacer.R
 import com.wmods.wppenhacer.ui.fragments.base.BaseFragment
@@ -75,6 +77,24 @@ class GeneralFragment : BaseFragment() {
             setDisplayHomeAsUpEnabled(true)
             findPreference<Preference>("restore_stickers")?.setOnPreferenceClickListener {
                 startStickerRestore()
+                true
+            }
+            val customEmojiPref = findPreference<Preference>("custom_emoji_font")
+            val savedEmojiFont = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getString("custom_emoji_font", null)
+            if (savedEmojiFont.isNullOrBlank()) {
+                customEmojiPref?.setSummary(R.string.custom_emoji_font_sum)
+            }
+            findPreference<Preference>("reset_custom_emoji_font")?.setOnPreferenceClickListener {
+                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                    remove("custom_emoji_font")
+                }
+                customEmojiPref?.setSummary(R.string.custom_emoji_font_sum)
+                Toast.makeText(
+                    requireContext(),
+                    R.string.custom_emoji_font_reset_toast,
+                    Toast.LENGTH_SHORT
+                ).show()
                 true
             }
         }

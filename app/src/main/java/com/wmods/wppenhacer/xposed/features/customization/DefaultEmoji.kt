@@ -4,15 +4,19 @@ import android.content.SharedPreferences
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.hookAll
+import com.wmods.wppenhacer.xposed.utils.YukiLog
 import com.highcapable.yukihookapi.hook.param.HookParam
 import com.wmods.wppenhacer.xposed.core.Feature
+import com.wmods.wppenhacer.xposed.core.WppCore
 import com.wmods.wppenhacer.xposed.core.devkit.Unobfuscator
 import com.wmods.wppenhacer.xposed.utils.ReflectionUtils
 import com.wmods.wppenhacer.xposed.utils.Utils
+import java.io.File
 import java.lang.reflect.Method
 import java.util.WeakHashMap
 import kotlin.math.ceil
@@ -30,6 +34,9 @@ class DefaultEmoji(
 
     private val spanWidths = WeakHashMap<Any, Int>()
     private val drawableMethodCache = WeakHashMap<Class<*>, Method?>()
+    private val typefaceLock = Any()
+    private var cachedFontPath: String? = null
+    private var cachedTypeface: Typeface? = null
 
     override fun doHook() {
         if (xprefs.getBoolean("force_disable_emojis", false)) {
@@ -170,8 +177,46 @@ class DefaultEmoji(
         val scale = max(heightScale, widthScale)
             .coerceIn(minScale, maxScale)
 
+        val customTypeface = getCustomEmojiTypeface()
+
         return Paint(paint).apply {
             textSize = paint.textSize * scale
+            if (customTypeface != null) {
+                typeface = customTypeface
+            }
+        }
+    }
+
+    private fun getCustomEmojiTypeface(): Typeface? {
+        val path = xprefs.getString("custom_emoji_font", null)?.trim()
+        if (path.isNullOrEmpty()) {
+            synchronized(typefaceLock) {
+                cachedFontPath = null
+                cachedTypeface = null
+            }
+            return null
+        }
+
+        synchronized(typefaceLock) {
+            if (path == cachedFontPath) {
+                return cachedTypeface
+            }
+            val loaded = runCatching {
+                val file = File(path)
+                if (file.canRead()) {
+                    Typeface.createFromFile(file)
+                } else {
+                    val bridge = WppCore.getClientBridge() ?: return@runCatching null
+                    bridge.openFile(path, false)?.use { pfd ->
+                        Typeface.Builder(pfd.fileDescriptor).build()
+                    }
+                }
+            }.onFailure {
+                YukiLog.log(it)
+            }.getOrNull()
+            cachedFontPath = path
+            cachedTypeface = loaded
+            return loaded
         }
     }
 

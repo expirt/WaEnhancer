@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <PreferenceCategory
         app:iconSpaceReserved="false"
         app:title="@string/conversation">
@@ -108,6 +109,19 @@
             app:key="disable_defemojis"
             app:summary="@string/disable_default_emojis_sum"
             app:title="@string/disable_default_emojis" />
+
+        <com.wmods.wppenhacer.preference.FileSelectPreference
+            android:entryValues="@array/font_picker"
+            app:dependency="disable_defemojis"
+            app:key="custom_emoji_font"
+            app:summary="@string/custom_emoji_font_sum"
+            app:title="@string/custom_emoji_font" />
+
+        <Preference
+            app:dependency="disable_defemojis"
+            app:key="reset_custom_emoji_font"
+            app:summary="@string/reset_custom_emoji_font_sum"
+            app:title="@string/reset_custom_emoji_font" />
 
         <rikka.material.preference.MaterialSwitchPreference
             app:key="force_disable_emojis"

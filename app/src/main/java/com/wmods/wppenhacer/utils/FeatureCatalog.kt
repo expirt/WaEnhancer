@@ -486,6 +486,16 @@ object FeatureCatalog {
             general, "conversation", "emoji", "default", "disable"
         )
         add(
+            catalog, context, "custom_emoji_font", R.string.custom_emoji_font,
+            R.string.custom_emoji_font_sum, SearchableFeature.Category.GENERAL_CONVERSATION,
+            general, "conversation", "emoji", "custom", "font", "ttf", "otf"
+        )
+        add(
+            catalog, context, "reset_custom_emoji_font", R.string.reset_custom_emoji_font,
+            R.string.reset_custom_emoji_font_sum, SearchableFeature.Category.GENERAL_CONVERSATION,
+            general, "conversation", "emoji", "reset", "clear", "font"
+        )
+        add(
             catalog, context, "stamp_copied_message", R.string.stamp_copied_messages,
             R.string.stamp_copied_messages_sum, SearchableFeature.Category.GENERAL_CONVERSATION,
             general, "conversation", "copy", "stamp", "copied", "messages"
